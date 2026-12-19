@@ -1,0 +1,143 @@
+# NixOS · Charcoal Blue
+
+A personal declarative NixOS configuration featuring Umbriel (Wayland),
+Noctalia, Luciole, Colloid-Dark, Kitty, Zsh, Oh My Zsh, Starship, Neovim,
+and Docker. The desktop uses a dark charcoal palette with blue accents.
+
+## Repository structure
+
+```text
+.
+├── flake.nix
+├── flake.lock
+├── configuration.nix
+├── home.nix
+├── hardware-configuration.nix
+├── config/
+│   └── nvim/
+│       └── init.lua
+├── theme/
+│   └── Charcoal-Blue.json
+└── assets/
+    └── wallpaper.jpg
+```
+
+- `configuration.nix`: system configuration, desktop environment, and services.
+- `home.nix`: personal preferences and applications.
+- `flake.lock`: pinned dependency versions;
+- `hardware-configuration.nix`: generated locally for each machine and ignored by Git.
+- `assets/wallpaper.jpg`: optional default wallpaper;
+
+## Installing on a new machine
+
+This configuration targets x86_64, UEFI (systemd-boot), and NixOS 26.11.
+Verify compatibility with the target machine. Boot from the NixOS live
+installation media, partition the intended disk, and mount the file
+systems accordingly. Do not format disks automatically.
+
+With the root file system mounted at `/mnt` and the EFI system partition
+at `/mnt/boot`, run the following commands as root. The
+`/mnt/etc/nixos` directory must be empty or not yet exist.
+
+```bash
+mkdir -p /mnt/etc
+git clone https://github.com/DouglasMai4/nixos-charcoal-blue.git /mnt/etc/nixos
+nixos-generate-config --root /mnt
+```
+
+If Git is unavailable on the live media, use `nix-shell -p git`
+temporarily. The `nixos-generate-config` command generates the
+machine-specific hardware configuration without overwriting the existing
+main configuration unless `--force` is used. Review the generated file,
+especially partition mounts, swap, and EFI partition options. To avoid
+the systemd-boot permissions warning, use `fmask=0077` and `dmask=0077`
+for the vfat EFI partition when applicable.
+
+```bash
+nixos-install --flake 'path:/mnt/etc/nixos#nixos-btw'
+nixos-enter --root /mnt -c 'passwd douglas'
+```
+
+Set the user password during this step, rather than committing it to Git.
+Reboot and remove the installation media.
+
+The `path:` prefix is used because `hardware-configuration.nix` is
+local and ignored by Git. A regular Git flake excludes untracked files;
+the explicit path reference allows Nix to use the generated hardware
+configuration without committing it. Never keep secrets inside this
+directory, even in ignored files: the source may be copied to the Nix store.
+
+## Updating an installation
+
+The Bash and Zsh `rebuild` alias already uses the correct path:
+
+```bash
+rebuild
+```
+
+It is equivalent to:
+
+```bash
+sudo nixos-rebuild switch --flake 'path:/etc/nixos#nixos-btw'
+```
+
+To build without activating the new system configuration:
+
+```bash
+sudo nixos-rebuild build --flake 'path:/etc/nixos#nixos-btw'
+```
+
+## Wallpaper and theme
+
+The Charcoal Blue palette is available at `theme/Charcoal-Blue.json`.
+Home Manager installs and selects it automatically.
+
+The default wallpaper is obtained with the Git clone, provided that
+`assets/wallpaper.jpg` has been committed. Home Manager references the
+image in the Nix store and sets it as Noctalia's default wallpaper.
+If the image is absent, Noctalia retains its default wallpaper.
+
+Greeter synchronization is enabled. The initial login screen may retain
+its previous appearance until the first synchronization takes place.
+
+Preferences changed through Noctalia's graphical settings are saved
+locally and may override declarative defaults. Changing the wallpaper
+through the interface does not require a rebuild.
+
+## Neovim
+
+A minimal text editor with the Charcoal Blue palette, relative line
+numbers, two-space indentation by default, persistent undo, and a
+native statusline. No LSP, plugin manager, or extra downloads are
+required. Zed remains the primary IDE.
+
+The configuration is located at `config/nvim/init.lua` and is installed
+by Home Manager.
+
+| Shortcut (normal mode) | Action |
+| --- | --- |
+| Space + w | Save the current file |
+| Space + q | Close the window without discarding unsaved changes |
+| Space + e | Open the native file explorer |
+| Space + y | Copy to the system clipboard (operator) |
+| Space + p | Paste from the system clipboard |
+| Esc | Clear search highlighting |
+
+Standard Neovim commands such as `:wq`, `/search`, and `:find`
+remain available. In visual mode, `<` and `>` adjust indentation and
+preserve the selection.
+
+## Security and compatibility
+
+- This repository is a personal configuration, not an ISO image.
+- The `nixos-btw` profile uses the `douglas` account.
+- Docker group membership grants root-equivalent access; only trusted
+  administrators should belong to it.
+- Greeter passwordless appearance synchronization is limited to `douglas`.
+- Steam and gaming support remain optional through `enableGaming`.
+- To test only the desktop in a VM before installing personal applications,
+  set `enablePersonalApps` to false.
+- Preserve `system.stateVersion` and `home.stateVersion` for existing installations.
+- Preserve `flake.lock` for reproducible rebuilds.
+- This configuration is based on files tested in a VM. Validate the installation
+  on the target machine.

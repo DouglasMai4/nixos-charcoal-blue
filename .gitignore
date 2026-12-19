@@ -1,0 +1,7 @@
+hardware-configuration.nix
+
+result
+result-*
+*.backup
+*.swp
+.DS_Store
