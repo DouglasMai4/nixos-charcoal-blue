@@ -33,7 +33,13 @@ in
   ];
 
   programs = {
-    git.enable = true;
+    git = {
+      enable = true;
+      settings.user = {
+        name = "Douglas Maia";
+        email = "douglasmai4@protonmail.com";
+      };
+    };
 
     bash = {
       enable = true;
