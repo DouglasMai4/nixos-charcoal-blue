@@ -119,6 +119,11 @@ in
 
   gtk = {
     enable = true;
+    colorScheme = "dark";
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
     font = {
       name = "Inter";
       size = 11;

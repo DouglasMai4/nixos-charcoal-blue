@@ -314,7 +314,7 @@ in
         builtin = "Tokyo-Night";
         templates = {
           enable_builtin_templates = true;
-          builtin_ids = [ "luciole" ];
+          builtin_ids = [ "luciole" "gtk3" "gtk4" ];
         };
       };
 
