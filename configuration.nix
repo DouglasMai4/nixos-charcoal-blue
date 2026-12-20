@@ -430,7 +430,7 @@ in
           capsule = false;
 
           start = [ "launcher" "workspaces" ];
-          center = [ "clock" "weather" ];
+          center = [ "media" "clock" "weather" ];
           end = [
             "tray" "divider-apps"
             "cpu" "temp" "ram" "network" "bluetooth"
@@ -488,6 +488,7 @@ in
             middle = "panel-toggle wallpaper";
           };
         };
+        media.hide_when_no_media = true;
         weather = {
           show_condition = false;
           show_temperature = true;
