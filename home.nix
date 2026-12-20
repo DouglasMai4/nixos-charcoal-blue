@@ -11,7 +11,7 @@ in
   home.packages = with pkgs; lib.optionals enablePersonalApps [
     discord
     spotify
-    inputs.zapfast.packages.${pkgs.stdenv.hostPlatform.system}.default
+    zapfast
 
     freecad
     orca-slicer
@@ -33,7 +33,13 @@ in
   ];
 
   programs = {
-    git.enable = true;
+    git = {
+      enable = true;
+      settings.user = {
+        name = "Douglas Maia";
+        email = "douglasmai4@protonmail.com";
+      };
+    };
 
     bash = {
       enable = true;
@@ -119,6 +125,11 @@ in
 
   gtk = {
     enable = true;
+    colorScheme = "dark";
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
     font = {
       name = "Inter";
       size = 11;

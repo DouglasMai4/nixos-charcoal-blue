@@ -53,7 +53,14 @@ especially partition mounts, swap, and EFI partition options. To avoid
 the systemd-boot permissions warning, use `fmask=0077` and `dmask=0077`
 for the vfat EFI partition when applicable.
 
+The live installer does not use the installed system's Nix settings, and it
+ignores the flake's `nixConfig` unless it is accepted interactively. Enable
+the Noctalia binary cache explicitly in the live root shell before installing:
+
 ```bash
+export NIX_CONFIG="${NIX_CONFIG:-}
+extra-substituters = https://noctalia.cachix.org
+extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
 nixos-install --flake 'path:/mnt/etc/nixos#nixos-btw'
 nixos-enter --root /mnt -c 'passwd douglas'
 ```
@@ -86,6 +93,36 @@ To build without activating the new system configuration:
 ```bash
 sudo nixos-rebuild build --flake 'path:/etc/nixos#nixos-btw'
 ```
+
+## Installation performance
+
+The Noctalia, Umbriel, Luciole and greeter inputs track their upstream
+`cachix` branches, which only point to commits already pushed to
+`noctalia.cachix.org`, and keep their own locked Nixpkgs revision. Never add
+`inputs.nixpkgs.follows` to them: it changes the derivation hashes and forces
+local compilation.
+
+ZapFast comes from the stable Nixpkgs channel, so it is downloaded from
+`cache.nixos.org` instead of being compiled from source with its own Rust
+toolchain and Git dependencies.
+
+For a faster first installation, set `enablePersonalApps` in `home.nix` and
+`enableGaming` in `configuration.nix` to false, install, confirm the base
+system works, then enable them and rebuild. This defers downloads rather than
+removing them.
+
+Preview what will be built and downloaded before activating changes:
+
+```bash
+sudo nix build --dry-run 'path:/etc/nixos#nixosConfigurations.nixos-btw.config.system.build.toplevel'
+```
+
+Lines listed under "will be built" are compiled locally; a large number of
+them usually means an input lost its binary cache.
+
+Identical files in the Nix store are deduplicated automatically. A weekly
+garbage collection removes unused store paths and generations older than
+30 days, so older rollback entries may disappear.
 
 ## Wallpaper and theme
 

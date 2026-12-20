@@ -3,6 +3,44 @@
 let
   toml = pkgs.formats.toml {};
   enableGaming = true;
+
+  saveOutputs = pkgs.writeShellApplication {
+    name = "save-outputs";
+    runtimeInputs = with pkgs; [ jq kanshi libnotify util-linux ];
+    text = ''
+      config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/kanshi"
+      mkdir -p "$config_dir/profiles"
+
+      outputs=$(umbriel outputs --json | jq 'if type == "array" then . else .ok end')
+      profile=$(jq -r '[.[].name] | sort | join("_") | gsub("[^A-Za-z0-9_]"; "_")' <<<"$outputs")
+
+      {
+        printf 'profile %s {\n' "$profile"
+        jq -r '.[] | if .enabled
+          then "  output \"\(.name)\" enable position \(.position.x),\(.position.y) scale \(.scale) transform \(.transform)"
+          else "  output \"\(.name)\" disable" end' <<<"$outputs"
+        printf '}\n\n'
+      } > "$config_dir/profiles/$profile"
+
+      cat "$config_dir"/profiles/* > "$config_dir/config"
+
+      if ! kanshictl reload >/dev/null 2>&1; then
+        setsid -f kanshi >/dev/null 2>&1
+      fi
+      noctalia msg greeter-sync >/dev/null 2>&1 || true
+
+      notify-send -i video-display "Monitores" "Arranjo salvo para $profile"
+    '';
+  };
+
+  saveOutputsDesktop = pkgs.makeDesktopItem {
+    name = "save-outputs";
+    desktopName = "Salvar monitores";
+    comment = "Salvar o arranjo atual dos monitores";
+    exec = "save-outputs";
+    icon = "video-display";
+    categories = [ "Settings" "HardwareSettings" ];
+  };
 in
 {
   imports = [
@@ -37,10 +75,16 @@ in
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
+    auto-optimise-store = true;
     extra-substituters = [ "https://noctalia.cachix.org" ];
     extra-trusted-public-keys = [
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
   };
   nixpkgs.config.allowUnfree = true;
 
@@ -143,6 +187,9 @@ in
     gpu-screen-recorder
     slurp
     wdisplays
+    kanshi
+    saveOutputs
+    saveOutputsDesktop
     wlr-randr
   ];
 
@@ -186,7 +233,7 @@ in
 
   environment.etc."xdg/umbriel/config.toml".source =
     toml.generate "umbriel.toml" {
-      general.autostart = [ "noctalia" ];
+      general.autostart = [ "noctalia" "kanshi" ];
 
       input = {
         keyboard.layout = "br";
@@ -203,9 +250,8 @@ in
       };
 
       layout = {
-        mode = "scrolling";
+        mode = "dwindle";
         gap = 8;
-        scrolling.default_extent_fraction = 0.85;
       };
 
       appearance = {
@@ -273,8 +319,10 @@ in
         "Mod+Right" = "window-focus-right";
         "Mod+Up" = "window-focus-up";
         "Mod+Down" = "window-focus-down";
-        "Mod+Shift+Left" = "column-move-left";
-        "Mod+Shift+Right" = "column-move-right";
+        "Mod+Shift+Left" = "window-swap-left";
+        "Mod+Shift+Right" = "window-swap-right";
+        "Mod+Shift+Up" = "window-swap-up";
+        "Mod+Shift+Down" = "window-swap-down";
         "Alt+Tab" = "spawn noctalia msg window-switcher hold";
         "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
         "Mod+Escape" = "session-quit";
@@ -307,7 +355,7 @@ in
         builtin = "Tokyo-Night";
         templates = {
           enable_builtin_templates = true;
-          builtin_ids = [ "luciole" ];
+          builtin_ids = [ "luciole" "gtk3" "gtk4" ];
         };
       };
 
@@ -354,7 +402,14 @@ in
         };
       };
 
-      notification.colorize_icons = false;
+      notification = {
+        colorize_icons = false;
+        position = "bottom_right";
+      };
+      osd = {
+        position = "bottom_center";
+        offset_y = 64;
+      };
       audio.colorize_icons = false;
 
       bar = {
@@ -375,7 +430,7 @@ in
           capsule = false;
 
           start = [ "launcher" "workspaces" ];
-          center = [ "clock" "weather" ];
+          center = [ "media" "clock" "weather" ];
           end = [
             "tray" "divider-apps"
             "cpu" "temp" "ram" "network" "bluetooth"
@@ -433,6 +488,7 @@ in
             middle = "panel-toggle wallpaper";
           };
         };
+        media.hide_when_no_media = true;
         weather = {
           show_condition = false;
           show_temperature = true;

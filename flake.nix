@@ -20,17 +20,12 @@
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
 
     noctalia-plugins = {
       url = "github:noctalia-dev/official-plugins";
       flake = false;
     };
-
-    zapfast.url = "github:crmne/zapfast";
   };
 
   outputs = inputs@{ nixpkgs, home-manager, ... }: {
