@@ -106,19 +106,16 @@ To enable it on an installed system:
 
 1. Rebuild once after the first boot, so every boot image is signed, then
    confirm with `sudo sbctl verify`. Files whose names start with `kernel-`
-   are expected to be unsigned.
-2. In the firmware settings, enable Secure Boot and put it in Setup Mode
-   (reset or delete the Platform Key). Avoid options that also erase the
-   forbidden signature database (dbx).
-3. Boot NixOS and enroll the keys together with Microsoft's, which some
-   firmware components require:
-
-   ```bash
-   sudo sbctl enroll-keys --microsoft
-   ```
-
-4. Reboot and confirm that `bootctl status` reports
-   `Secure Boot: enabled (user)`.
+   are expected to be unsigned. The same activation stages the keys, with
+   Microsoft's, on the ESP for automatic enrollment.
+2. In the firmware settings, keep Secure Boot enforcement off and delete the
+   PK, KEK and db entries to enter Setup Mode. Leave the forbidden signature
+   database (dbx) untouched.
+3. Boot again: systemd-boot enrolls the staged keys before Linux starts. This
+   also works on firmware that hides Secure Boot variables from the running
+   system in Setup Mode.
+4. Enable Secure Boot enforcement in the firmware, boot, and confirm that
+   `bootctl status` reports `Secure Boot: enabled (user)`.
 
 Back up `/var/lib/sbctl` somewhere safe; it is required to sign future
 generations. A firmware administrator password prevents others from simply
