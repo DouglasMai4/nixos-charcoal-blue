@@ -49,13 +49,20 @@ in
     inputs.noctalia.nixosModules.default
     inputs.luciole.nixosModules.default
     inputs.noctalia-greeter.nixosModules.default
+    inputs.lanzaboote.nixosModules.lanzaboote
   ];
 
   boot = {
     loader = {
-      systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
       timeout = 2;
+    };
+
+    lanzaboote = {
+      enable = true;
+      pkiBundle = "/var/lib/sbctl";
+      autoGenerateKeys.enable = true;
+      autoEnrollKeys.enable = true;
     };
 
     plymouth = {
@@ -187,6 +194,7 @@ in
     gpu-screen-recorder
     slurp
     wdisplays
+    sbctl
     kanshi
     saveOutputs
     saveOutputsDesktop
