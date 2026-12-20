@@ -3,6 +3,44 @@
 let
   toml = pkgs.formats.toml {};
   enableGaming = true;
+
+  saveOutputs = pkgs.writeShellApplication {
+    name = "save-outputs";
+    runtimeInputs = with pkgs; [ jq kanshi libnotify util-linux ];
+    text = ''
+      config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/kanshi"
+      mkdir -p "$config_dir/profiles"
+
+      outputs=$(umbriel outputs --json | jq 'if type == "array" then . else .ok end')
+      profile=$(jq -r '[.[].name] | sort | join("_") | gsub("[^A-Za-z0-9_]"; "_")' <<<"$outputs")
+
+      {
+        printf 'profile %s {\n' "$profile"
+        jq -r '.[] | if .enabled
+          then "  output \"\(.name)\" enable position \(.position.x),\(.position.y) scale \(.scale) transform \(.transform)"
+          else "  output \"\(.name)\" disable" end' <<<"$outputs"
+        printf '}\n\n'
+      } > "$config_dir/profiles/$profile"
+
+      cat "$config_dir"/profiles/* > "$config_dir/config"
+
+      if ! kanshictl reload >/dev/null 2>&1; then
+        setsid -f kanshi >/dev/null 2>&1
+      fi
+      noctalia msg greeter-sync >/dev/null 2>&1 || true
+
+      notify-send -i video-display "Monitores" "Arranjo salvo para $profile"
+    '';
+  };
+
+  saveOutputsDesktop = pkgs.makeDesktopItem {
+    name = "save-outputs";
+    desktopName = "Salvar monitores";
+    comment = "Salvar o arranjo atual dos monitores";
+    exec = "save-outputs";
+    icon = "video-display";
+    categories = [ "Settings" "HardwareSettings" ];
+  };
 in
 {
   imports = [
@@ -149,6 +187,9 @@ in
     gpu-screen-recorder
     slurp
     wdisplays
+    kanshi
+    saveOutputs
+    saveOutputsDesktop
     wlr-randr
   ];
 
@@ -192,7 +233,7 @@ in
 
   environment.etc."xdg/umbriel/config.toml".source =
     toml.generate "umbriel.toml" {
-      general.autostart = [ "noctalia" ];
+      general.autostart = [ "noctalia" "kanshi" ];
 
       input = {
         keyboard.layout = "br";
