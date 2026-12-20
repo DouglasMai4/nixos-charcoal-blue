@@ -11,7 +11,7 @@ in
   home.packages = with pkgs; lib.optionals enablePersonalApps [
     discord
     spotify
-    inputs.zapfast.packages.${pkgs.stdenv.hostPlatform.system}.default
+    zapfast
 
     freecad
     orca-slicer
