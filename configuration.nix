@@ -209,9 +209,8 @@ in
       };
 
       layout = {
-        mode = "scrolling";
+        mode = "dwindle";
         gap = 8;
-        scrolling.default_extent_fraction = 0.85;
       };
 
       appearance = {
@@ -279,8 +278,10 @@ in
         "Mod+Right" = "window-focus-right";
         "Mod+Up" = "window-focus-up";
         "Mod+Down" = "window-focus-down";
-        "Mod+Shift+Left" = "column-move-left";
-        "Mod+Shift+Right" = "column-move-right";
+        "Mod+Shift+Left" = "window-swap-left";
+        "Mod+Shift+Right" = "window-swap-right";
+        "Mod+Shift+Up" = "window-swap-up";
+        "Mod+Shift+Down" = "window-swap-down";
         "Alt+Tab" = "spawn noctalia msg window-switcher hold";
         "Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse";
         "Mod+Escape" = "session-quit";
