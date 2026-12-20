@@ -22,6 +22,11 @@
 
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
 
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     noctalia-plugins = {
       url = "github:noctalia-dev/official-plugins";
       flake = false;

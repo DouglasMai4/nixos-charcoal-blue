@@ -30,7 +30,8 @@ and Docker. The desktop uses a dark charcoal palette with blue accents.
 
 ## Installing on a new machine
 
-This configuration targets x86_64, UEFI (systemd-boot), and NixOS 26.11.
+This configuration targets x86_64, UEFI (systemd-boot signed by Lanzaboote),
+and NixOS 26.11.
 Verify compatibility with the target machine. Boot from the NixOS live
 installation media, partition the intended disk, and mount the file
 systems accordingly. Do not format disks automatically.
@@ -93,6 +94,35 @@ To build without activating the new system configuration:
 ```bash
 sudo nixos-rebuild build --flake 'path:/etc/nixos#nixos-btw'
 ```
+
+## Secure Boot
+
+Lanzaboote signs systemd-boot and the boot images with keys stored in
+`/var/lib/sbctl`. Keys are generated automatically on the first boot when
+they are missing; until then, images are installed unsigned. Keep Secure Boot
+disabled in the firmware while installing.
+
+To enable it on an installed system:
+
+1. Rebuild once after the first boot, so every boot image is signed, then
+   confirm with `sudo sbctl verify`. Files whose names start with `kernel-`
+   are expected to be unsigned.
+2. In the firmware settings, enable Secure Boot and put it in Setup Mode
+   (reset or delete the Platform Key). Avoid options that also erase the
+   forbidden signature database (dbx).
+3. Boot NixOS and enroll the keys together with Microsoft's, which some
+   firmware components require:
+
+   ```bash
+   sudo sbctl enroll-keys --microsoft
+   ```
+
+4. Reboot and confirm that `bootctl status` reports
+   `Secure Boot: enabled (user)`.
+
+Back up `/var/lib/sbctl` somewhere safe; it is required to sign future
+generations. A firmware administrator password prevents others from simply
+disabling Secure Boot.
 
 ## Installation performance
 
