@@ -361,7 +361,14 @@ in
         };
       };
 
-      notification.colorize_icons = false;
+      notification = {
+        colorize_icons = false;
+        position = "bottom_right";
+      };
+      osd = {
+        position = "bottom_center";
+        offset_y = 64;
+      };
       audio.colorize_icons = false;
 
       bar = {
