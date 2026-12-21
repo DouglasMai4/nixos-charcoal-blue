@@ -177,6 +177,7 @@ in
     git
     curl
     wget
+    unzip
     tree
     fastfetch
     btop
