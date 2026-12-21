@@ -23,6 +23,7 @@ in
     gopls
     nodejs
     fnm
+    corepack
     rustup
     gcc
     gnumake
