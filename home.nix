@@ -35,9 +35,12 @@ in
   programs = {
     git = {
       enable = true;
-      settings.user = {
-        name = "Douglas Maia";
-        email = "douglasmai4@protonmail.com";
+      settings = {
+        user = {
+          name = "Douglas Maia";
+          email = "douglasmai4@protonmail.com";
+        };
+        init.defaultBranch = "main";
       };
     };
 
@@ -83,6 +86,10 @@ in
       initContent = ''
         if command -v fnm >/dev/null 2>&1; then
           eval "$(fnm env --use-on-cd --shell zsh)"
+        fi
+
+        if [[ -r "$ZDOTDIR/.zshrc.local" ]]; then
+          source "$ZDOTDIR/.zshrc.local"
         fi
       '';
     };

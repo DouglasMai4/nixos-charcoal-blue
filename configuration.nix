@@ -161,6 +161,7 @@ in
     luciole.enable = true;
     firefox.enable = true;
     zsh.enable = true;
+    nix-ld.enable = true;
     steam.enable = enableGaming;
     dconf.enable = true;
   };
