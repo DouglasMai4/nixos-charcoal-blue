@@ -8,6 +8,13 @@ in
   home.homeDirectory = "/home/douglas";
   home.stateVersion = "26.11";
 
+  home.sessionVariables.PNPM_HOME = "${config.xdg.dataHome}/pnpm";
+  home.sessionPath = [
+    "$HOME/go/bin"
+    "$HOME/.cargo/bin"
+    "${config.xdg.dataHome}/pnpm"
+  ];
+
   home.packages = with pkgs; lib.optionals enablePersonalApps [
     discord
     spotify
