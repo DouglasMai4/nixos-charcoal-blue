@@ -49,6 +49,7 @@ in
           email = "douglasmai4@protonmail.com";
         };
         init.defaultBranch = "main";
+        core.editor = "nvim";
       };
     };
 
