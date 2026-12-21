@@ -57,6 +57,7 @@ in
       shellAliases = {
         btw = "echo I use nixos, btw";
         ll = "ls -alh";
+        zed = "zeditor";
         rebuild = "sudo nixos-rebuild switch --flake path:/etc/nixos#nixos-btw";
       };
       initExtra = ''
@@ -88,6 +89,7 @@ in
       shellAliases = {
         btw = "echo I use nixos, btw";
         ll = "ls -alh";
+        zed = "zeditor";
         rebuild = "sudo nixos-rebuild switch --flake path:/etc/nixos#nixos-btw";
       };
 
