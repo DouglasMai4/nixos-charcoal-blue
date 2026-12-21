@@ -23,7 +23,7 @@ in
     gopls
     nodejs
     fnm
-    corepack
+    (lib.hiPrio corepack)
     rustup
     gcc
     gnumake
