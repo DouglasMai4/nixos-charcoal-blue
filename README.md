@@ -13,6 +13,9 @@ and Docker. The desktop uses a dark charcoal palette with blue accents.
 ├── configuration.nix
 ├── home.nix
 ├── hardware-configuration.nix
+├── home/
+│   ├── desktop.nix
+│   └── stephanie.nix
 ├── config/
 │   └── nvim/
 │       └── init.lua
@@ -23,7 +26,9 @@ and Docker. The desktop uses a dark charcoal palette with blue accents.
 ```
 
 - `configuration.nix`: system configuration, desktop environment, and services.
-- `home.nix`: personal preferences and applications.
+- `home.nix`: Douglas's preferences and applications.
+- `home/desktop.nix`: theme and desktop defaults shared by every user.
+- `home/stephanie.nix`: Stephanie's preferences and applications.
 - `flake.lock`: pinned dependency versions;
 - `hardware-configuration.nix`: generated locally for each machine and ignored by Git.
 - `assets/wallpaper.jpg`: optional default wallpaper;
@@ -64,9 +69,10 @@ extra-substituters = https://noctalia.cachix.org
 extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
 nixos-install --flake 'path:/mnt/etc/nixos#nixos-btw'
 nixos-enter --root /mnt -c 'passwd douglas'
+nixos-enter --root /mnt -c 'passwd stephanie'
 ```
 
-Set the user password during this step, rather than committing it to Git.
+Set the user passwords during this step, rather than committing it to Git.
 Reboot and remove the installation media.
 
 The `path:` prefix is used because `hardware-configuration.nix` is
@@ -194,7 +200,8 @@ preserve the selection.
 ## Security and compatibility
 
 - This repository is a personal configuration, not an ISO image.
-- The `nixos-btw` profile uses the `douglas` account.
+- The `nixos-btw` profile has two administrator accounts: `douglas` and
+  `stephanie`. Only `douglas` belongs to the `docker` group.
 - Docker group membership grants root-equivalent access; only trusted
   administrators should belong to it.
 - Greeter passwordless appearance synchronization is limited to `douglas`.

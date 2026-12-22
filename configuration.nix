@@ -145,6 +145,13 @@ in
     shell = pkgs.zsh;
   };
 
+  users.users.stephanie = {
+    isNormalUser = true;
+    description = "Stephanie";
+    extraGroups = [ "wheel" "networkmanager" ];
+    shell = pkgs.zsh;
+  };
+
   virtualisation.docker.enable = true;
 
   services = {
@@ -160,6 +167,7 @@ in
     noctalia.enable = true;
     luciole.enable = true;
     firefox.enable = true;
+    onlyoffice.enable = true;
     zsh.enable = true;
     nix-ld.enable = true;
     steam.enable = enableGaming;
@@ -171,6 +179,25 @@ in
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.common.default = lib.mkDefault [ "gtk" ];
   };
+
+  xdg.mime.defaultApplications =
+    lib.genAttrs [
+      "application/msword"
+      "application/rtf"
+      "application/vnd.ms-excel"
+      "application/vnd.ms-powerpoint"
+      "application/vnd.oasis.opendocument.presentation"
+      "application/vnd.oasis.opendocument.spreadsheet"
+      "application/vnd.oasis.opendocument.text"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "text/csv"
+    ] (_: "onlyoffice-desktopeditors.desktop")
+    // {
+      "application/pdf" = "firefox.desktop";
+    };
 
   environment.systemPackages = with pkgs; [
     kitty
@@ -206,6 +233,7 @@ in
   fonts = {
     packages = with pkgs; [
       inter
+      carlito
       nerd-fonts.jetbrains-mono
       noto-fonts
       noto-fonts-color-emoji
