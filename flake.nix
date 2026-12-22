@@ -48,7 +48,10 @@
             extraSpecialArgs = { inherit inputs; };
             backupFileExtension = "backup";
 
-            users.douglas = import ./home.nix;
+            users = {
+              douglas = import ./home.nix;
+              stephanie = import ./home/stephanie.nix;
+            };
           };
         }
       ];
