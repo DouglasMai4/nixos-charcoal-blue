@@ -148,7 +148,7 @@ in
   users.users.stephanie = {
     isNormalUser = true;
     description = "Stephanie";
-    extraGroups = [ "networkmanager" ];
+    extraGroups = [ "wheel" "networkmanager" ];
     shell = pkgs.zsh;
   };
 

@@ -200,8 +200,8 @@ preserve the selection.
 ## Security and compatibility
 
 - This repository is a personal configuration, not an ISO image.
-- The `nixos-btw` profile has two accounts: `douglas` (administrator) and
-  `stephanie` (standard user, without `wheel` or `docker`).
+- The `nixos-btw` profile has two administrator accounts: `douglas` and
+  `stephanie`. Only `douglas` belongs to the `docker` group.
 - Docker group membership grants root-equivalent access; only trusted
   administrators should belong to it.
 - Greeter passwordless appearance synchronization is limited to `douglas`.
