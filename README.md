@@ -16,6 +16,8 @@ and Docker. The desktop uses a dark charcoal palette with blue accents.
 ├── home/
 │   ├── desktop.nix
 │   └── stephanie.nix
+├── modules/
+│   └── gpu.nix
 ├── config/
 │   └── nvim/
 │       └── init.lua
@@ -29,6 +31,7 @@ and Docker. The desktop uses a dark charcoal palette with blue accents.
 - `home.nix`: Douglas's preferences and applications.
 - `home/desktop.nix`: theme and desktop defaults shared by every user.
 - `home/stephanie.nix`: Stephanie's preferences and applications.
+- `modules/gpu.nix`: GPU drivers selected by vendor.
 - `flake.lock`: pinned dependency versions;
 - `hardware-configuration.nix`: generated locally for each machine and ignored by Git.
 - `assets/wallpaper.jpg`: optional default wallpaper;
@@ -80,6 +83,30 @@ local and ignored by Git. A regular Git flake excludes untracked files;
 the explicit path reference allows Nix to use the generated hardware
 configuration without committing it. Never keep secrets inside this
 directory, even in ignored files: the source may be copied to the Nix store.
+
+## GPU drivers
+
+`charcoal.gpu.vendors` lists the GPUs in the machine, and only their drivers
+are installed. The default in `configuration.nix` is `[ "intel" ]`. On other
+hardware, override it in the local `hardware-configuration.nix`, which is not
+committed, before installing or rebuilding:
+
+```nix
+charcoal.gpu.vendors = [ "amd" ];
+```
+
+| Vendor | Effect |
+| --- | --- |
+| `intel` | Adds the VA-API driver for Broadwell (2014) and newer |
+| `amd` | Nothing extra; Mesa already provides video acceleration |
+| `nvidia` | Uses the NVIDIA driver with open kernel modules |
+
+- Combine vendors for hybrid graphics, such as `[ "intel" "nvidia" ]`. PRIME
+  offload also needs the machine's bus IDs in `hardware.nvidia.prime`.
+- NVIDIA GPUs older than Turing (GTX 16xx and RTX 20xx) require
+  `hardware.nvidia.open = false` and may need a legacy driver package.
+- Identify the GPU with `nix-shell -p pciutils --run "lspci | grep -Ei 'vga|3d|display'"`.
+- Running `nixos-generate-config` again overwrites local overrides.
 
 ## Updating an installation
 

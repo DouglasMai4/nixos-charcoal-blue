@@ -45,6 +45,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
+    ./modules/gpu.nix
     inputs.umbriel.nixosModules.default
     inputs.noctalia.nixosModules.default
     inputs.luciole.nixosModules.default
@@ -102,6 +103,8 @@ in
   time.timeZone = "America/Sao_Paulo";
   i18n.defaultLocale = "pt_BR.UTF-8";
   console.keyMap = "br-abnt2";
+
+  charcoal.gpu.vendors = lib.mkDefault [ "intel" ];
 
   hardware = {
     bluetooth = {
