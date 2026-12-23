@@ -319,6 +319,13 @@ in
       };
       animation.layers.enabled = false;
 
+      window_rule = [
+        {
+          match.app_id = "^kitty$";
+          blur = true;
+        }
+      ];
+
       layer_rule = [
         {
           match.namespace = "^noctalia-(bar-.*|notification|dock|panel|attached-panel|osd)$";
@@ -429,7 +436,7 @@ in
         };
 
         panel = {
-          transparency_mode = "glass";
+          transparency_mode = "soft";
           borders = true;
           border_color = "outline_variant";
           border_width = 1.0;
@@ -624,7 +631,7 @@ in
     cursor #82b4f8
     selection_background #303e50
     selection_foreground #e2e4e7
-    background_opacity 0.85
+    background_opacity 0.92
     window_padding_width 12
     cursor_shape beam
     color0 #131416
