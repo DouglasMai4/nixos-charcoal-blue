@@ -220,6 +220,7 @@ in
     curl
     wget
     unzip
+    openssl
     tree
     fastfetch
     btop
