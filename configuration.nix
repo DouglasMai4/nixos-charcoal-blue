@@ -198,6 +198,17 @@ in
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       "text/csv"
     ] (_: "onlyoffice-desktopeditors.desktop")
+    // lib.genAttrs [
+      "video/mp4"
+      "video/mpeg"
+      "video/ogg"
+      "video/quicktime"
+      "video/webm"
+      "video/x-flv"
+      "video/x-matroska"
+      "video/x-ms-wmv"
+      "video/x-msvideo"
+    ] (_: "io.github.celluloid_player.Celluloid.desktop")
     // {
       "application/pdf" = "firefox.desktop";
     };
@@ -222,6 +233,7 @@ in
     brightnessctl
     libnotify
     pavucontrol
+    celluloid
 
     gpu-screen-recorder
     slurp
