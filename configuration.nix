@@ -470,7 +470,7 @@ in
       };
       osd = {
         position = "bottom_center";
-        offset_y = 64;
+        offset_y = 72;
       };
       audio.colorize_icons = false;
 
@@ -604,7 +604,7 @@ in
         reserve_space = false;
         layer = "overlay";
 
-        icon_size = 28;
+        icon_size = 36;
         main_axis_padding = 8;
         cross_axis_padding = 5;
         item_spacing = 6;
@@ -627,10 +627,10 @@ in
         active_opacity = 1.0;
         inactive_opacity = 0.85;
         magnification = true;
-        magnification_scale = 1.1;
+        magnification_scale = 1.25;
         show_dots = true;
         show_instance_count = true;
-        launcher_position = "none";
+        launcher_position = "end";
       };
 
       location = {
