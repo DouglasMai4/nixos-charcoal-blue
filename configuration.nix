@@ -459,6 +459,7 @@ in
           shadow = true;
           control_center_placement = "floating";
           control_center_position = "auto";
+          open_near_click_control_center = true;
           floating_offset = 8;
         };
       };
@@ -523,7 +524,11 @@ in
       };
 
       widget = {
-        clock.format = "{:%H:%M}";
+        # Going through the CLI drops the click position, which keeps the panel centered.
+        clock = {
+          format = "{:%H:%M}";
+          actions.left = "exec noctalia msg panel-toggle control-center calendar";
+        };
         recorder.type = "noctalia/screen_recorder:recorder";
         tray.colorize_icons = false;
 
@@ -549,11 +554,15 @@ in
             middle = "panel-toggle wallpaper";
           };
         };
-        media.hide_when_no_media = true;
+        media = {
+          hide_when_no_media = true;
+          actions.left = "exec noctalia msg panel-toggle control-center media";
+        };
         weather = {
           show_condition = false;
           show_temperature = true;
           peek = true;
+          actions.left = "exec noctalia msg panel-toggle control-center weather";
         };
         workspaces = {
           style = "minimal";
