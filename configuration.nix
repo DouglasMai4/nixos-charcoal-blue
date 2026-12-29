@@ -98,7 +98,13 @@ in
 
   networking.hostName = "nixos-btw";
   networking.networkmanager.enable = true;
-  networking.firewall.enable = true;
+  networking.firewall = {
+    enable = true;
+    allowedUDPPorts = [ 5353 ];
+    extraCommands = ''
+      iptables -A nixos-fw -p udp -s 192.168.0.0/16 --sport 5353 --dport 32768:60999 -j nixos-fw-accept
+    '';
+  };
 
   time.timeZone = "America/Sao_Paulo";
   i18n.defaultLocale = "pt_BR.UTF-8";
