@@ -23,7 +23,7 @@ in
     zapfast
 
     freecad
-    orca-slicer
+    inputs.nixpkgs-unstable.legacyPackages.${stdenv.hostPlatform.system}.orca-slicer
 
     zed-editor
     beekeeper-studio
